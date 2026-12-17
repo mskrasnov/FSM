@@ -4,6 +4,10 @@
 /example.*
 /TODO.md
 *.swp
+/build
+/.github
+/.qtcreator
+/.qt
 
 # AppImage build files
 /AppDir
