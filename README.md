@@ -1,3 +1,8 @@
+<h1>NOTE: This is a new <b>unstable</b> version of FSM!</h1>
+
+<h2>Older versions <a
+href="https://github.com/mskrasnov/FSM/tree/master">here</a>...</h2>
+
 <div align="center">
   <img src="https://raw.githubusercontent.com/mskrasnov/FSM/refs/heads/master/ferrix-app/data/com.mskrasnov.Ferrix.svg" width="200">
   <h1>FSM — Swiss Army Knife for Linux Hardware Diagnostics</h1>
