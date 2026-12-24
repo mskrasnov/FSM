@@ -7,6 +7,14 @@
 
 namespace ferrix {
 
+bool get_bool(const QString &s) {
+	return s == QLatin1String("yes") || s == QLatin1String("ok");
+}
+
+QStringList split_ws(const QString &line) {
+	return line.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+}
+
 std::optional<double> Size::to_bytes(Standard s) const noexcept {
     const double f = factor(m_unit, s);
     if(f == 0.0) return std::nullopt;

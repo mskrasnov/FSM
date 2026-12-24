@@ -17,27 +17,49 @@
 #include <QString>
 #include <optional>
 #include <cstdint>
+#include <type_traits>
 
 namespace ferrix {
 
+template<typename T>
+std::optional<T> parse_num(const QString &s) {
+	if(s.isEmpty()) return std::nullopt;
+	bool ok = false;
+
+	if constexpr(std::is_floating_point_v<T>) {
+		const double v = s.toDouble(&ok);
+		if(!ok) return std::nullopt;
+		return static_cast<T>(v);
+	} else {
+		const qulonglong v = s.toULongLong(&ok);
+		if(!ok) return std::nullopt;
+		if constexpr(std::is_same_v<T, uint8_t>)
+			if(v > 255) return std::nullopt;
+		return static_cast<T>(v);
+	}
+}
+
+bool get_bool(const QString &s);
+QStringList split_ws(const QString &line);
+
 /**
- * \class Size
- * \brief A size quantity with a unit of measurment and conversion support.
- *
- * The object stores a numeric value (\ref m_value) and a unit (\ref m_unit).
- * The KB/MB/GB/TB units are intentionally ambiguous: their actual meaning
- * (1000 or 1024 bytes) is determined by the \ref Standard parameter at
- * conversion time. This matches the behaviour of `/proc/meminfo` and
- * `/proc/cpuinfo`, where the same entry may be interpreted differently
- * depending on context.
- *
- * Object are lightweight, copyable, and not tied to QObject - they can be
- * freely passed between threads, stored in containers, and returned from
- * parsers.
- *
- * \par Example
- * \code
- * auto s = ferrix::Size::parse(QStringLiteral("8192 kB"));
+* \class Size
+* \brief A size quantity with a unit of measurment and conversion support.
+*
+* The object stores a numeric value (\ref m_value) and a unit (\ref m_unit).
+* The KB/MB/GB/TB units are intentionally ambiguous: their actual meaning
+* (1000 or 1024 bytes) is determined by the \ref Standard parameter at
+* conversion time. This matches the behaviour of `/proc/meminfo` and
+* `/proc/cpuinfo`, where the same entry may be interpreted differently
+* depending on context.
+*
+* Object are lightweight, copyable, and not tied to QObject - they can be
+* freely passed between threads, stored in containers, and returned from
+* parsers.
+*
+* \par Example
+* \code
+* auto s = ferrix::Size::parse(QStringLiteral("8192 kB"));
  * if(s) {
  *   auto mb = s->converted(ferrix::Size::Unit::MB,
  *                          ferrix::Size::Standard::IEC);

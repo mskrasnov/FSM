@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "ferrix-lib/cpu.h"
 
 #include <QApplication>
 #include <QLocale>

@@ -1,39 +1,10 @@
 #include "cpu.h"
+#include "utils.h"
 
 #include <QFile>
 #include <QRegularExpression>
-#include <type_traits>
 
 namespace ferrix::cpu {
-namespace {
-
-template<typename T>
-std::optional<T> parse_num(const QString &s) {
-    if(s.isEmpty()) return std::nullopt;
-    bool ok = false;
-
-    if constexpr (std::is_floating_point_v<T>) {
-        const double v = s.toDouble(&ok);
-        if(!ok) return std::nullopt;
-        return static_cast<T>(v);
-    } else {
-        const qulonglong v = s.toULongLong(&ok);
-        if(!ok) return std::nullopt;
-        if constexpr (std::is_same_v<T, uint8_t>)
-            if(v > 255) return std::nullopt;
-        return static_cast<T>(v);
-    }
-}
-
-inline bool get_bool(const QString &s) {
-    return s == QLatin1String("yes") || s == QLatin1String("ok");
-}
-
-inline QStringList split_ws(const QString &line) {
-    return line.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
-}
-
-} // namespace
 
 #if !defined(__aarch64__)
 
