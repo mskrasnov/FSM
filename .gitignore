@@ -4,6 +4,9 @@
 /example.*
 /TODO.md
 *.swp
+/build/
+/**/.qt
+/**/.cache
 
 # AppImage build files
 /AppDir
