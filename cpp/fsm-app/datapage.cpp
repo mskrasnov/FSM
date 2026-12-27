@@ -1,46 +1,60 @@
 #include "datapage.h"
 
 #include <QHeaderView>
-#include <QScrollArea>
+#include <QVBoxLayout>
 
-DataPage::DataPage(QWidget *parent) : QWidget(parent) {
-	m_layout = new QVBoxLayout(this);
-	m_layout->setContentsMargins(8, 8, 8, 8);
-	m_layout->setSpacing(12);
-	m_layout->addStretch();
+DataPage::DataPage(QWidget* parent) : QWidget(parent) {
+    view_ = new QTreeView(this);
+    view_->setRootIsDecorated(false);
+    view_->setItemsExpandable(false);
+    view_->setAlternatingRowColors(false);
+    view_->setSelectionBehavior(QAbstractItemView::SelectRows);
+    view_->setSelectionMode(QAbstractItemView::SingleSelection);
+    view_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    view_->setAllColumnsShowFocus(true);
+    view_->setIndentation(20);
+
+    model_ = new TableModel(view_);
+    view_->setModel(model_);
+
+    view_->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    view_->header()->setStretchLastSection(true);
+
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(view_);
 }
 
-int DataPage::addSection(const QString &title, const QStringList &headers) {
-	auto *titleLabel = new QLabel(title, this);
-	QFont f = titleLabel->font();
-	f.setBold(true);
-	titleLabel->setFont(f);
-
-	auto *view = new QTableView(this);
-	view->setEditTriggers(QAbstractItemView::NoEditTriggers);
-	view->setSelectionBehavior(QAbstractItemView::SelectRows);
-	view->setAlternatingRowColors(true);
-	view->verticalHeader()->setVisible(false);
-	view->horizontalHeader()->setStretchLastSection(true);
-	view->setSortingEnabled(true);
-
-	auto *model = new TableModel(view);
-	model->setHeaders(headers);
-	view->setModel(model);
-
-	int insertPos = m_layout->count() - 1;
-	m_layout->insertWidget(insertPos, titleLabel);
-	m_layout->insertWidget(insertPos + 1, view);
-
-	m_sections.push_back({titleLabel, view, model});
-
-	return m_sections.size() - 1;
+void DataPage::setHeaders(const QStringList& headers) {
+    model_->setHeaders(headers);
 }
 
-TableModel *DataPage::model(int section) const {
-	return m_sections.at(section).model;
+void DataPage::clear() {
+    model_->clear();
 }
 
-QTableView *DataPage::view(int section) const {
-	return m_sections.at(section).view;
+void DataPage::setRows(const QVector<QStringList>& rows) {
+    model_->setRows(rows);
+    finish();
+}
+
+int DataPage::addSection(const QString& title, const QIcon& icon) {
+    model_->addSection(title, icon);
+    return model_->rows().size() - 1;
+}
+
+int DataPage::addItem(const QStringList& cells,
+                      const QIcon& icon,
+                      const QColor& color) {
+    model_->addItem(cells, icon, color);
+    return model_->rows().size() - 1;
+}
+
+void DataPage::finish() {
+    const auto& rows = model_->rows();
+    for (int r = 0; r < rows.size(); ++r) {
+        if (rows[r].kind == TableModel::RowKind::Section)
+            view_->setFirstColumnSpanned(r, {}, true);
+    }
+    view_->resizeColumnToContents(0);
 }

@@ -1,30 +1,39 @@
 #pragma once
 
-#include <QWidget>
-#include <QVBoxLayout>
-#include <QTableView>
-#include <QLabel>
-#include <QVector>
-
 #include "tablemodel.h"
 
-struct Section {
-	QLabel *title = nullptr;
-	QTableView *view = nullptr;
-	TableModel *model = nullptr;
-};
+#include <QTreeView>
+#include <QWidget>
+#include <QColor>
+#include <QIcon>
 
+/**
+ * \brief Table widget: a QTreeView driven by a flat TableModel.
+ *
+ * Supports an arbitrary number of columns and section rows that span all
+ * columns. In-cell widgets are intentionally not implemented here.
+ */
 class DataPage : public QWidget {
-	Q_OBJECT
+    Q_OBJECT
 public:
-	explicit DataPage(QWidget *parent = nullptr);
+    explicit DataPage(QWidget* parent = nullptr);
 
-	int addSection(const QString &title, const QStringList &headers);
-	TableModel *model(int section) const;
-	QTableView *view(int section) const;
-	int sectionCount() const { return m_sections.size(); }
+    void setHeaders(const QStringList& headers);
+    void clear();
+
+    void setRows(const QVector<QStringList>& rows);
+
+    int addSection(const QString& title, const QIcon& icon = {});
+    int addItem(const QStringList& cells,
+                const QIcon& icon = {},
+                const QColor& color = {});
+
+    void finish();
+
+    TableModel* model() const { return model_; }
+    QTreeView*  view()  const { return view_; }
 
 private:
-	QVBoxLayout *m_layout = nullptr;
-	QVector<Section> m_sections;
+    QTreeView*  view_  = nullptr;
+    TableModel* model_ = nullptr;
 };

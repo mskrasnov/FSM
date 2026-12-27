@@ -3,61 +3,41 @@
 #include <QMainWindow>
 #include <QTreeWidget>
 #include <QStackedWidget>
-#include <QTimer>
+#include <QLabel>
+#include <QToolBar>
+#include <QVector>
 
-#include "datapage.h"
-#include "cpu.h"
-#include "cpu_freq.h"
-#include "drm.h"
-#include "firmware.h"
+#include "page.h"
 
 class MainWindow : public QMainWindow {
-	Q_OBJECT
+    Q_OBJECT
 public:
-	explicit MainWindow(QWidget *parent = nullptr);
+    explicit MainWindow(QWidget* parent = nullptr);
 
 private slots:
-	void onTreeSelectionChanged();
-	void onCpuLoaded(const fsm::Processors &p, const fsm::Stat &s);
-	void onCpuFrequencyLoaded(const fsm::CpuFreq &f);
-	void onDrmLoaded(const fsm::Video &v);
-	void onFirmwareLoaded(const fsm::Firmware &fw);
-	void onLoaderError(const QString &msg);
-
-	void refreshCpuFreq();
-	void refreshDrm();
-
-	void exportHtml();
-	void exportXml();
-	void exportJson();
-
-	void showAbout();
+    void onTreeSelectionChanged();
+    void refreshCurrent();
+    void exportHtml();
+    void exportXml();
+    void exportJson();
+    void openSettings();
+    void openWebsite();
+    void showAbout();
+    void onPageError(const QString& msg);
 
 private:
-	void buildMenu();
-	void buildSidebar();
-	void buildPages();
-	void showError(const QString &msg);
+    void buildMenu();
+    void buildToolbar();
+    void buildSidebar();
+    void buildPages();
+    void buildStatusBar();
 
-	QTreeWidget *m_tree = nullptr;
-	QStackedWidget *m_stack = nullptr;
+    QTreeWidget*    tree_       = nullptr;
+    QStackedWidget* stack_      = nullptr;
+    QToolBar*       toolbar_    = nullptr;
+    QLabel*         statusPage_ = nullptr;
+    QLabel*         statusCopy_ = nullptr;
 
-	DataPage *m_pageCpu = nullptr;
-	DataPage *m_pageCpuFreq = nullptr;
-	DataPage *m_pageDrm = nullptr;
-	DataPage *m_pageFrmw = nullptr;
-
-	fsm::CpuLoader *m_cpuLdr = nullptr;
-	fsm::CpuFreqLoader *m_cpuFreqLdr = nullptr;
-	fsm::DrmLoader *m_drmLdr = nullptr;
-	fsm::FirmwareLoader *m_frmwLdr = nullptr;
-
-	QTimer *m_cpuFreqTimer = nullptr;
-	QTimer *m_drmTimer = nullptr;
-
-	fsm::Processors m_lastProcs;
-	fsm::Stat m_lastStat;
-	fsm::CpuFreq m_lastCpuFreq;
-	fsm::Video m_lastVideo;
-	fsm::Firmware m_lastFirmware;
+    QVector<Page*> pages_;
+    int currentPage_ = -1;
 };
